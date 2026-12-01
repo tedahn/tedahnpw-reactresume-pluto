@@ -22,7 +22,7 @@ For a reusable GPT Sol task brief, see docs/sol-resume-site-maintenance-prompt.m
 npm run dev      # Start dev server (auto-opens browser, port 5173)
 npm run build    # Production build → build/ directory
 npm run preview  # Preview production build locally
-npm test         # node --test src/lib/ (pure-logic unit tests)
+npm test         # node --test src/lib/*.test.mjs (pure-logic unit tests)
 ```
 
 No linter is configured.
@@ -37,7 +37,7 @@ No linter is configured.
 - `src/styles.css` — All styles in one file, CSS custom properties for theming
 - `src/lib/` — Pure logic with `node --test` tests (`inlineFormat.js`, `dates.js`)
 - `src/Components/` — All UI components
-- `src/lib/analytics.js` — First-party visit log (tested). Sends a page view and time on page to the same private Apps Script as the request form, which appends them to the Visits tab of Ted's private Sheet. No cookies, IP addresses or third-party scripts; skips bots, Do Not Track / Global Privacy Control, and devices opted out with `?notrack=1`. Only runs on tedahn.com. Inlined into `resume.html` by the generator, so keep it import-free.
+- `src/lib/analytics.js` — First-party visit log (tested). Sends a page view and time on page to the same private Apps Script as the request form, which appends them to the Visits tab of Ted's private Sheet. No cookies, IP addresses or third-party scripts; skips bots, Global Privacy Control, and devices opted out with `?notrack=1`. Do Not Track is not honoured (Ted's choice, 2026-12-01). Only runs on tedahn.com. Inlined into `resume.html` by the generator, so keep it import-free.
 - `scripts/generate-resume-assets.mjs` — Builds `public/resume.{md,json,html,txt}`, `llms.txt`, `sitemap.xml`, `robots.txt` from the JSON (runs before dev/build)
 
 **Components:**

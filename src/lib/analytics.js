@@ -84,14 +84,25 @@ export function visitorId() {
   return read(store('localStorage'), VISITOR_KEY) || '';
 }
 
-function send(endpoint, payload) {
+// Page views go out with an ordinary fetch, the same way the résumé form posts, because a beacon
+// can report success and still never arrive. The leave event uses a beacon first, since it is sent
+// while the page is being hidden or closed, which is what beacons are built for.
+function post(endpoint, body) {
+  try {
+    fetch(endpoint, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function send(endpoint, payload) {
   const body = JSON.stringify(payload);
+  if (payload.type === 'view' && post(endpoint, body)) return;
   try {
     if (navigator.sendBeacon && navigator.sendBeacon(endpoint, body)) return;
   } catch { /* fall through */ }
-  try {
-    fetch(endpoint, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body });
-  } catch { /* never break the page */ }
+  post(endpoint, body);
 }
 
 export function startTracking({ endpoint, page } = {}) {
