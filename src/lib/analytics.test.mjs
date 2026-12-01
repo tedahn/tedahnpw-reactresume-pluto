@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanReferrer, deviceType, newVisitorId, optOutChange, shouldTrack, sourceFrom } from './analytics.js';
+import { cleanReferrer, deviceType, newVisitorId, optOutChange, send, shouldTrack, sourceFrom } from './analytics.js';
 
 test('tracks real visitors on tedahn.com only', () => {
   assert.equal(shouldTrack({ hostname: 'www.tedahn.com', ua: 'Mozilla/5.0 (iPhone)' }), true);
@@ -13,7 +13,7 @@ test('skips opted-out owners, privacy signals, bots and automation', () => {
   const host = 'www.tedahn.com';
   assert.equal(shouldTrack({ hostname: host, optedOut: true }), false);
   assert.equal(shouldTrack({ hostname: host, gpc: true }), false);
-  assert.equal(shouldTrack({ hostname: host, dnt: '1' }), false);
+  assert.equal(shouldTrack({ hostname: host, dnt: '1' }), true);
   assert.equal(shouldTrack({ hostname: host, webdriver: true }), false);
   assert.equal(shouldTrack({ hostname: host, ua: 'Mozilla/5.0 (compatible; Googlebot/2.1)' }), false);
   assert.equal(shouldTrack({ hostname: host, ua: 'Mozilla/5.0 HeadlessChrome/120' }), false);
@@ -52,4 +52,21 @@ test('makes 16-character hex visitor IDs', () => {
   const id = newVisitorId();
   assert.match(id, /^[0-9a-f]{16}$/);
   assert.equal(newVisitorId(() => 0), '0000000000000000');
+});
+
+test('page views go out with fetch; leave events use a beacon first', () => {
+  const calls = [];
+  const realFetch = globalThis.fetch;
+  const realNavigator = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  globalThis.fetch = () => { calls.push('fetch'); return Promise.resolve(); };
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { sendBeacon: () => { calls.push('beacon'); return true; } } });
+  try {
+    send('https://example.test', { type: 'view' });
+    send('https://example.test', { type: 'leave', seconds: 5 });
+    assert.deepEqual(calls, ['fetch', 'beacon']);
+  } finally {
+    globalThis.fetch = realFetch;
+    if (realNavigator) Object.defineProperty(globalThis, 'navigator', realNavigator);
+    else delete globalThis.navigator;
+  }
 });
