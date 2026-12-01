@@ -22,9 +22,10 @@ export function optOutChange(search = '') {
   return null;
 }
 
-export function shouldTrack({ hostname = '', ua = '', webdriver = false, dnt = null, gpc = false, optedOut = false, debug = false } = {}) {
+// Do Not Track is deliberately not honoured (Ted's choice, 2026-12-01); Global Privacy Control still is.
+export function shouldTrack({ hostname = '', ua = '', webdriver = false, gpc = false, optedOut = false, debug = false } = {}) {
   if (optedOut) return false;
-  if (gpc === true || dnt === '1' || dnt === 'yes') return false;
+  if (gpc === true) return false;
   if (webdriver && !debug) return false;
   if (BOT_PATTERN.test(ua)) return false;
   return debug || TRACKED_HOSTS.includes(String(hostname).toLowerCase());
@@ -106,7 +107,6 @@ export function startTracking({ endpoint, page } = {}) {
     hostname: location.hostname,
     ua,
     webdriver: navigator.webdriver === true,
-    dnt: navigator.doNotTrack || window.doNotTrack || null,
     gpc: navigator.globalPrivacyControl === true,
     optedOut: read(local, OPT_OUT_KEY) === '1',
     debug: read(local, DEBUG_KEY) === '1',

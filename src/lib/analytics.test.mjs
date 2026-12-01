@@ -13,7 +13,7 @@ test('skips opted-out owners, privacy signals, bots and automation', () => {
   const host = 'www.tedahn.com';
   assert.equal(shouldTrack({ hostname: host, optedOut: true }), false);
   assert.equal(shouldTrack({ hostname: host, gpc: true }), false);
-  assert.equal(shouldTrack({ hostname: host, dnt: '1' }), false);
+  assert.equal(shouldTrack({ hostname: host, dnt: '1' }), true);
   assert.equal(shouldTrack({ hostname: host, webdriver: true }), false);
   assert.equal(shouldTrack({ hostname: host, ua: 'Mozilla/5.0 (compatible; Googlebot/2.1)' }), false);
   assert.equal(shouldTrack({ hostname: host, ua: 'Mozilla/5.0 HeadlessChrome/120' }), false);
